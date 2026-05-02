@@ -1,0 +1,51 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model UserDetails {
+  userId Int @id @default(autoincrement())
+  userName String @unique 
+  password String
+  fullName String
+  nodes Node[]
+}
+
+model Node {
+  id Int @id @default(autoincrement())
+  name String
+  type NodeType 
+  ownerId Int
+  user UserDetails @relation(fields: [ownerId], references: [userId], onDelete: Cascade)
+  parentId Int?
+  parent Node? @relation("FolderTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children Node[] @relation("FolderTree")
+  filepath String?
+  size Int?
+  mimetype String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([ownerId])
+  @@index([parentId])
+}
+
+enum NodeType {
+  FILE
+  FOLDER
+}
+
+model Session {
+  id String @id
+  sid String @unique
+  data String
+  expiresAt DateTime
+}
